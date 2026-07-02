@@ -68,7 +68,20 @@ void DomjudgeApiManager::loadJudgings(QString cid) {
 
 DomjudgeApiManager::DomjudgeApiRequest::DomjudgeApiRequest(QString method, QList<QPair<QString, QString>> arguments) {
     DomjudgeApiManager *apiManager = DomjudgeApiManager::sharedApiManager();
-    QUrl url(apiManager->protocol + apiManager->url + "/api/" + method);
+    QString baseUrl = apiManager->url.trimmed();
+    if (baseUrl.startsWith("http://")) {
+        baseUrl = baseUrl.mid(QString("http://").length());
+    } else if (baseUrl.startsWith("https://")) {
+        baseUrl = baseUrl.mid(QString("https://").length());
+    }
+    while (baseUrl.endsWith("/")) {
+        baseUrl.chop(1);
+    }
+    if (baseUrl.endsWith("/api")) {
+        baseUrl.chop(QString("/api").length());
+    }
+
+    QUrl url(apiManager->protocol + baseUrl + "/api/" + method);
 
     QUrlQuery urlQuery;
     foreach (auto argument, arguments) {
@@ -145,6 +158,7 @@ bool DomjudgeApiManager::processReply(QNetworkReply *reply,
         auto possibleRedirectURL = reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
         if (!possibleRedirectURL.isEmpty()) {
             auto newRequest = QNetworkRequest(possibleRedirectURL);
+            newRequest.setRawHeader("Authorization", reply->request().rawHeader("Authorization"));
             if (requests->contains(reply->request())) {
                 requests->append(newRequest);
                 requests->removeOne(reply->request());

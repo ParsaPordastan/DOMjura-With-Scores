@@ -1,8 +1,8 @@
 #include "teamgraphicsitem.h"
 
 #include <QApplication>
-#include <QDesktopWidget>
 #include <QLinearGradient>
+#include <QScreen>
 #include <QStyleOptionGraphicsItem>
 
 #include "gradientcache.h"
@@ -17,7 +17,7 @@ namespace View {
 
 TeamGraphicsItem::TeamGraphicsItem(QList<ProblemGraphicsItem *> problemItems, QGraphicsItem *parent)
     : QObject(), QGraphicsItem(parent) {
-    this->screenWidth = QApplication::desktop()->screenGeometry().width();
+    this->screenWidth = QApplication::primaryScreen()->geometry().width();
     this->problemItems = problemItems;
     this->highlighted = false;
     this->setCacheMode(DeviceCoordinateCache);
@@ -116,7 +116,7 @@ void TeamGraphicsItem::setName(QString name) {
 void TeamGraphicsItem::setSolved(int solved) {
     QString txt = QString::number(solved);
     QFontMetrics fm(this->solvedItem->font());
-    int fw = fm.width(txt);
+    int fw = fm.horizontalAdvance(txt);
     if (solved < 0) {
         this->solvedItem->setText("");
     } else {
@@ -133,7 +133,7 @@ void TeamGraphicsItem::setMedal(Medal medal) {
 void TeamGraphicsItem::setTime(int time) {
     QString txt = QString::number(time);
     QFontMetrics fm(this->timeItem->font());
-    int fw = fm.width(txt);
+    int fw = fm.horizontalAdvance(txt);
     if (time < 0) {
         this->timeItem->setText("");
     } else {

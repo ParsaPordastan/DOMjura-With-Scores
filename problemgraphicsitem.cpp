@@ -42,7 +42,7 @@ void ProblemGraphicsItem::paint(QPainter *painter, const QStyleOptionGraphicsIte
         textItem->setPen(QPen(Qt::black));
         textItem->setText(this->problemId);
         QFontMetrics fm(textItem->font());
-        int w = fm.width(textItem->text());
+        int w = fm.horizontalAdvance(textItem->text());
         int h = fm.height();
         textItem->setPos(width - w - 2, height-h+4);
 
@@ -54,7 +54,7 @@ void ProblemGraphicsItem::paint(QPainter *painter, const QStyleOptionGraphicsIte
         textItem->setPen(QPen(Qt::black));
         textItem->setText(QString::number(this->numTries) + "-" + QString::number(this->time));
         QFontMetrics fm(textItem->font());
-        int w = fm.width(textItem->text());
+        int w = fm.horizontalAdvance(textItem->text());
         int h = fm.height();
         textItem->setPos(width/2 - w/2, height/2-h/2);
         if (this->highlighted) {
@@ -69,7 +69,7 @@ void ProblemGraphicsItem::paint(QPainter *painter, const QStyleOptionGraphicsIte
         textItem->setPen(QPen(Qt::black));
         textItem->setText(QString::number(this->numTries) + "-" + QString::number(this->time));
         QFontMetrics fm(textItem->font());
-        int w = fm.width(textItem->text());
+        int w = fm.horizontalAdvance(textItem->text());
         int h = fm.height();
         textItem->setPos(width/2 - w/2, height/2-h/2);
         if (this->highlighted) {
@@ -85,7 +85,7 @@ void ProblemGraphicsItem::paint(QPainter *painter, const QStyleOptionGraphicsIte
         textItem->setPen(QPen(Qt::black));
         textItem->setText(QString::number(this->numTries) + "-" + QString::number(this->time));
         QFontMetrics fm(textItem->font());
-        int w = fm.width(textItem->text());
+        int w = fm.horizontalAdvance(textItem->text());
         int h = fm.height();
         textItem->setPos(width/2 - w/2, height/2-h/2);
         if (this->highlighted) {

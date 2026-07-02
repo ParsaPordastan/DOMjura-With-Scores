@@ -4,6 +4,7 @@
 #include <QPen>
 #include <QBrush>
 #include <QBitmap>
+#include <QScreen>
 
 namespace DJ {
 namespace View {
@@ -105,7 +106,7 @@ QPixmap GradientCache::getColorGradientHighlighted(QColor color1, QColor color2)
 
 QPixmap GradientCache::getMedalGradient(Medal medal) {
     if (!this->medalGradient.contains(medal)) {
-        int screenWidth = QApplication::desktop()->screenGeometry().width();
+        int screenWidth = QApplication::primaryScreen()->geometry().width();
         QPixmap pm(screenWidth, TEAMITEM_HEIGHT);
         QPainter *painter = new QPainter(&pm);
         QLinearGradient gradient(0, 0, screenWidth, 0);
@@ -143,7 +144,7 @@ QPixmap GradientCache::getMedalGradient(Medal medal) {
 
 QPixmap GradientCache::getOddEvenHighlightedGradient(int oddEvenHighlighted) {
     if (!this->oddEvenHighlightGradient.contains(oddEvenHighlighted)) {
-        int screenWidth = QApplication::desktop()->screenGeometry().width();
+        int screenWidth = QApplication::primaryScreen()->geometry().width();
         QPixmap pm(screenWidth, TEAMITEM_HEIGHT);
         QPainter *painter = new QPainter(&pm);
         if (oddEvenHighlighted == 2) { // highlighted

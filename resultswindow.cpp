@@ -2,9 +2,9 @@
 
 #include <QKeyEvent>
 #include <QApplication>
-#include <QDesktopWidget>
 #include <QPropertyAnimation>
-#include <QtOpenGL/QtOpenGL>
+#include <QScreen>
+#include <QOpenGLWidget>
 #include <QTimer>
 #include <QSettings>
 #include <math.h>
@@ -22,16 +22,17 @@ ResultsWindow::ResultsWindow(QWidget *parent) : QGraphicsView(parent) {
     this->started = false;
     this->offset = 0.0;
     this->canDoNextStep = true;
+    this->paused = false;
     this->resolvDone = false;
     this->lastResolvTeam = -1;
     this->currentResolvIndex = -1;
 
     this->scene = new QGraphicsScene(this);
-    this->scene->setSceneRect(QApplication::desktop()->screenGeometry());
+    this->scene->setSceneRect(QApplication::primaryScreen()->geometry());
     this->scene->setBackgroundBrush(Qt::black);
 
     this->setScene(this->scene);
-    this->setGeometry(QApplication::desktop()->screenGeometry());
+    this->setGeometry(QApplication::primaryScreen()->geometry());
 
     this->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     this->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -41,18 +42,18 @@ ResultsWindow::ResultsWindow(QWidget *parent) : QGraphicsView(parent) {
     this->setCacheMode(CacheBackground);
     this->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform | QPainter::TextAntialiasing);
     if (USE_OPENGL) {
-        this->setViewport(new QGLWidget(QGLFormat(QGL::SampleBuffers)));
+        this->setViewport(new QOpenGLWidget);
     } else {
         this->setViewport(new QWidget);
     }
 
-    this->headerItem = new HeaderGraphicsItem(QApplication::desktop()->screenGeometry().width());
+    this->headerItem = new HeaderGraphicsItem(QApplication::primaryScreen()->geometry().width());
     this->headerItem->setPos(0, 0);
 
     this->legendaItem = new LegendaGraphicsItem();
     QRectF legendaRect = this->legendaItem->boundingRect();
-    this->legendaItem->setPos(QApplication::desktop()->screenGeometry().width() - legendaRect.width() - LEGENDA_RIGHT_OFFSET,
-                              QApplication::desktop()->screenGeometry().height() - legendaRect.height() - LEGENDA_BOTTOM_OFFSET);
+    this->legendaItem->setPos(QApplication::primaryScreen()->geometry().width() - legendaRect.width() - LEGENDA_RIGHT_OFFSET,
+                              QApplication::primaryScreen()->geometry().height() - legendaRect.height() - LEGENDA_BOTTOM_OFFSET);
     this->legendaItem->setZValue(1);
 
     this->winnerItem = new WinnerGraphicsItem;
@@ -82,7 +83,7 @@ void ResultsWindow::setTeams(QList<ResultTeam> teams, bool animated, int lastRes
         this->currentResolvIndex = currentTeam;
         this->teamItems.at(this->lastResolvTeam)->setHighlighted(true);
 
-        int screenHeight = QApplication::desktop()->screenGeometry().height();
+        int screenHeight = QApplication::primaryScreen()->geometry().height();
         int itemToScrollHeight = HEADER_HEIGHT + (this->lastResolvTeam + 1) * TEAMITEM_HEIGHT + RESOLV_BELOW_OFFSET;
         int toScroll = qMax(0, itemToScrollHeight - screenHeight);
         QPointF toScrollPoint(0, toScroll);
@@ -187,17 +188,49 @@ void ResultsWindow::keyPressEvent(QKeyEvent *event) {
         case Qt::Key_Enter:
         case Qt::Key_Return:
         case Qt::Key_Space:
-            if (this->canDoNextStep) {
+            if (!this->paused && this->canDoNextStep) {
                 doNextStep();
             }
+            break;
+        case Qt::Key_P:
+            this->togglePaused();
+            break;
     }
 }
 
 void ResultsWindow::mousePressEvent(QMouseEvent *event) {
     if (event->button() == Qt::LeftButton) {
-        if (this->canDoNextStep) {
+        if (!this->paused && this->canDoNextStep) {
             doNextStep();
         }
+    }
+}
+
+void ResultsWindow::togglePaused() {
+    this->paused = !this->paused;
+
+    foreach (QAbstractAnimation *animation, this->runningAnimations) {
+        if (this->paused) {
+            animation->pause();
+        } else {
+            animation->resume();
+        }
+    }
+
+    if (this->paused) {
+        this->pausedTimerRemaining.clear();
+        foreach (QTimer *timer, this->runningTimers) {
+            int remaining = timer->remainingTime();
+            this->pausedTimerRemaining[timer] = remaining > 0 ? remaining : 1;
+            timer->stop();
+        }
+    } else {
+        foreach (QTimer *timer, this->pausedTimerRemaining.keys()) {
+            if (this->runningTimers.contains(timer)) {
+                timer->start(this->pausedTimerRemaining[timer]);
+            }
+        }
+        this->pausedTimerRemaining.clear();
     }
 }
 
@@ -212,11 +245,13 @@ void ResultsWindow::stopAnimations() {
         delete timer;
     }
     this->runningTimers.clear();
+    this->pausedTimerRemaining.clear();
+    this->paused = false;
 }
 
 void ResultsWindow::reload() {
     if (USE_OPENGL) {
-        this->setViewport(new QGLWidget(QGLFormat(QGL::SampleBuffers)));
+        this->setViewport(new QOpenGLWidget);
     } else {
         this->setViewport(new QWidget);
     }
@@ -238,6 +273,8 @@ void ResultsWindow::reload() {
     this->offset = 0.0;
     this->started = false;
     this->canDoNextStep = true;
+    this->paused = false;
+    this->pausedTimerRemaining.clear();
     this->currentResolvIndex = -1;
     this->lastResolvTeam = -1;
     this->resolvDone = false;
@@ -254,8 +291,8 @@ void ResultsWindow::setResolvDone() {
 void ResultsWindow::hideLegendAfterTimeout() {
     this->legendaItem->setOpacity(1);
     QRectF legendaRect = this->legendaItem->boundingRect();
-    this->legendaItem->setPos(QApplication::desktop()->screenGeometry().width() - legendaRect.width() - LEGENDA_RIGHT_OFFSET,
-                              QApplication::desktop()->screenGeometry().height() - legendaRect.height() - LEGENDA_BOTTOM_OFFSET);
+    this->legendaItem->setPos(QApplication::primaryScreen()->geometry().width() - legendaRect.width() - LEGENDA_RIGHT_OFFSET,
+                              QApplication::primaryScreen()->geometry().height() - legendaRect.height() - LEGENDA_BOTTOM_OFFSET);
     QTimer *legendaTimer = new QTimer(this);
     legendaTimer->setSingleShot(true);
     connect(legendaTimer, SIGNAL(timeout()), this, SLOT(hideLegenda()));
@@ -269,7 +306,7 @@ void ResultsWindow::doNextStep() {
         QParallelAnimationGroup *scrollToBottomAnim = new QParallelAnimationGroup;
         connect(scrollToBottomAnim, SIGNAL(finished()), this, SLOT(animationDone()));
 
-        int screenHeight = QApplication::desktop()->screenGeometry().height();
+        int screenHeight = QApplication::primaryScreen()->geometry().height();
         int totalItemsHeight = HEADER_HEIGHT + this->teamItems.size() * TEAMITEM_HEIGHT + SCROLL_BELOW_OFFSET;
         int toScroll = qMax(0, totalItemsHeight - screenHeight);
         QPointF toScrollPoint(0, toScroll);
@@ -358,7 +395,7 @@ void ResultsWindow::animationDone() {
             teamThatMoves->setRank(resultTeam.rank);
             teamThatMoves->setTime(resultTeam.time);
             teamThatMoves->setSolved(resultTeam.solved);
-            int tme = TIME_TO_MOVE_INIT + TIME_TO_MOVE * (this->lastResolvTeam - moveTo);
+            int tme = qMin(TIME_TO_MOVE_INIT + TIME_TO_MOVE * (this->lastResolvTeam - moveTo), TIME_TO_MOVE_MAX);
             if (tme == TIME_TO_MOVE_INIT) {
                 QTimer *timer = new QTimer;
                 timer->setSingleShot(true);
@@ -494,7 +531,7 @@ void ResultsWindow::resizeImage() {
     } else {
         size = QSize(0, 0);
     }
-    QRect screenSize = QApplication::desktop()->screenGeometry();
+    QRect screenSize = QApplication::primaryScreen()->geometry();
     QPointF labelPos;
     labelPos.setX(screenSize.width() - size.width() - BRANDING_IMAGE_OFFSET_X);
     labelPos.setY(screenSize.height() - size.height() - BRANDING_IMAGE_OFFSET_Y);

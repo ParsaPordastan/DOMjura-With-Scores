@@ -5,6 +5,7 @@
 #-------------------------------------------------
 
 QT       += core gui xml network opengl widgets
+greaterThan(QT_MAJOR_VERSION, 5): QT += openglwidgets
 CONFIG   += c++11
 
 TARGET = DOMjura

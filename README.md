@@ -25,6 +25,25 @@ make
 
 Note that the last line may be different on Mac OS X and Windows.
 
+## Weighted scoring
+
+DOMjura ranks teams by total score first and total penalty time second. Problem scores
+are read from the DOMjudge problem data using the `points` or `score` field when
+available. If no score is exposed, DOMjura automatically scores problem names ending
+in `1`, `2`, or `3` as `2`, `5`, and `10` points respectively, so contests with
+problems `A1` through `D3` work without extra configuration.
+
+To override the automatic scores, set the `problemScores` Qt setting or the
+`DOMJURA_PROBLEM_SCORES` environment variable with comma- or semicolon-separated
+entries:
+
+```bash
+problemScores=A1=2,A2=5,A3=10
+```
+
+Problem IDs, short names, and names are all accepted as keys. Problems without an
+explicit score default to `1`, which preserves the original solved-count behavior.
+
 ## Todo
 
 In the future, DOMjura will support a mode in which one can use it during the contest as a live scorebaord. This is still in the works and is thus disabled in the UI.

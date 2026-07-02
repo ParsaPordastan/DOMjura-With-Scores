@@ -1,9 +1,31 @@
 #include "contest.h"
 
 #include <QDebug>
+#include <QStringList>
 
 namespace DJ {
 namespace Model {
+namespace {
+int durationToSeconds(QString duration) {
+    QStringList parts = duration.split(':');
+    if (parts.size() != 3) {
+        return 0;
+    }
+
+    bool okHours = false;
+    bool okMinutes = false;
+    bool okSeconds = false;
+    int hours = parts[0].toInt(&okHours);
+    int minutes = parts[1].toInt(&okMinutes);
+    double seconds = parts[2].toDouble(&okSeconds);
+    if (!okHours || !okMinutes || !okSeconds) {
+        return 0;
+    }
+
+    return hours * 3600 + minutes * 60 + static_cast<int>(seconds);
+}
+} // namespace
+
 Contest::Contest(QJsonObject contest, QObject *parent) : QObject(parent) {
     this->id = contest.value("id").toString();
     this->name = contest.value("name").toString("Unknown");
@@ -13,12 +35,10 @@ Contest::Contest(QJsonObject contest, QObject *parent) : QObject(parent) {
     this->end_time = QDateTime::fromString(contest.value("end_time").toString(), Qt::DateFormat::ISODate);
     this->freeze_time = QDateTime(this->end_time);
 
-    QString freeze_duration = contest.value("scoreboard_freeze_duration").toString();
-    freeze_duration = freeze_duration.size() < 12 ? "0" + freeze_duration : freeze_duration;
-    QTime freeze = QTime::fromString(freeze_duration, Qt::ISODateWithMs);
-    this->freeze_time.setTime(QTime(this->freeze_time.time().hour()-freeze.hour(),
-                                    this->freeze_time.time().minute()-freeze.minute(),
-                                    this->freeze_time.time().second()-freeze.second()));
+    int freezeDurationSeconds = durationToSeconds(contest.value("scoreboard_freeze_duration").toString());
+    if (freezeDurationSeconds > 0) {
+        this->freeze_time = this->end_time.addSecs(-freezeDurationSeconds);
+    }
 }
 
 Contest::~Contest() {

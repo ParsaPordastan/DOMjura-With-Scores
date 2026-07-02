@@ -1,7 +1,7 @@
 #include "winnergraphicsitem.h"
 
 #include <QApplication>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QPainter>
 #include <QLinearGradient>
 #include <QFont>
@@ -18,7 +18,7 @@ WinnerGraphicsItem::WinnerGraphicsItem(QGraphicsItem *parent) :
 }
 
 QRectF WinnerGraphicsItem::boundingRect() const {
-    QRect screenSize = QApplication::desktop()->screenGeometry();
+    QRect screenSize = QApplication::primaryScreen()->geometry();
     return QRectF(0, 0, screenSize.width(), screenSize.height());
 }
 
@@ -67,7 +67,7 @@ void WinnerGraphicsItem::reAddItems() {
             proposedLine += " ";
         }
         proposedLine += word;
-        int newWidth = fm.width(proposedLine);
+        int newWidth = fm.horizontalAdvance(proposedLine);
         if (newWidth <= myWidth) {
             currentLine = proposedLine;
         } else {
@@ -102,7 +102,7 @@ void WinnerGraphicsItem::reAddItems() {
 
         int offsetFromCenter = -((total * fm.height()) / 2) + (i * fm.height());
 
-        textItem->setPos(centerWidth - fm.width(textItem->text()) / 2, centerHeight + offsetFromCenter);
+        textItem->setPos(centerWidth - fm.horizontalAdvance(textItem->text()) / 2, centerHeight + offsetFromCenter);
 
         this->textItems.append(textItem);
         ++i;

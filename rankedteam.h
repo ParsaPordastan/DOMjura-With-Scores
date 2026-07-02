@@ -23,6 +23,7 @@ struct RankedProblem {
     int total_tries; /**< The number of total tries for this problem. */
     int timeLastTry; /**< The time of the last try for this problem. */
     int timeFirstCorrectTry; /**< The time of the last (propably) correct try for this problem. */
+    int score; /**< The score awarded for solving this problem. */
 
     /** Makes a copy of a ranked problem.
       */
@@ -35,6 +36,7 @@ struct RankedProblem {
         c->total_tries = this->total_tries;
         c->timeLastTry = this->timeLastTry;
         c->timeFirstCorrectTry = this->timeFirstCorrectTry;
+        c->score = this->score;
         return c;
     }
 };
@@ -60,6 +62,10 @@ public:
       * \return the number of solved problems.
       */
     int getNumSolved();
+    /** Returns the total score for this team.
+      * \return The total score for this team.
+      */
+    int getTotalScore();
     /** Returns the total time for thist eam.
       * \return The total time for thist eam.
       */
@@ -96,6 +102,7 @@ private:
     QList<RankedProblem *> problems;
     QHash<QString, int> problemsHash;
     int numSolved;
+    int totalScore;
     int totalTime;
 };
 } // namespace Model

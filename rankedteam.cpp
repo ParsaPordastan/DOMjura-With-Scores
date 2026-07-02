@@ -5,6 +5,9 @@ namespace Model {
 RankedTeam::RankedTeam(QString id, QString name, QObject *parent) : QObject(parent) {
     this->id = id;
     this->name = name;
+    this->numSolved = 0;
+    this->totalScore = 0;
+    this->totalTime = 0;
 }
 
 void RankedTeam::setProblem(QString id, RankedProblem *problem, Contest *contest) {
@@ -23,11 +26,13 @@ void RankedTeam::setProblem(QString id, RankedProblem *problem, Contest *contest
 
 void RankedTeam::recalculateData(Contest *contest) {
     this->numSolved = 0;
+    this->totalScore = 0;
     this->totalTime = 0;
     for (int i = 0; i < this->problems.size(); i++) {
         RankedProblem *problem = this->problems.at(i);
         if (problem->problemState == SOLVED) {
             this->numSolved++;
+            this->totalScore += problem->score;
             this->totalTime += problem->timeFirstCorrectTry + (contest->getPenaltyMinutes() * (problem->tries - 1));
         }
     }
@@ -35,6 +40,10 @@ void RankedTeam::recalculateData(Contest *contest) {
 
 int RankedTeam::getNumSolved() {
     return this->numSolved;
+}
+
+int RankedTeam::getTotalScore() {
+    return this->totalScore;
 }
 
 int RankedTeam::getTotalTime() {

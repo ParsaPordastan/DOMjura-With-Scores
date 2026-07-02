@@ -58,7 +58,7 @@
 #define RIGHT_MARGIN QSettings().value("rightMargin", 10).toInt()
 /** Helper define to compute the width of the name column.
   */
-#define NAME_WIDTH (QApplication::desktop()->screenGeometry().width() - LEFT_MARGIN - RIGHT_MARGIN - RANK_WIDTH - SOLVED_WIDTH - TIME_WIDTH)
+#define NAME_WIDTH (QApplication::primaryScreen()->geometry().width() - LEFT_MARGIN - RIGHT_MARGIN - RANK_WIDTH - SOLVED_WIDTH - TIME_WIDTH)
 
 /** How many pixels from the right the legenda will be drawn.
   */
@@ -78,7 +78,7 @@
 #define PROBS_BELOW_MARGIN QSettings().value("probsBelowMargin", 5).toInt()
 /** The time to wait
   */
-#define TIME_TO_WAIT QSettings().value("timeToWait", 1000).toInt()
+#define TIME_TO_WAIT QSettings().value("timeToWait", 350).toInt()
 /** The time to scroll
   */
 #define TIME_TO_SCROLL QSettings().value("timeToScroll", 1000).toInt()
@@ -96,13 +96,16 @@
 #define TIME_FOR_WINNER QSettings().value("timeForWinner", 2000).toInt()
 /** The time to move
   */
-#define TIME_TO_MOVE QSettings().value("timeToMove", 200).toInt()
+#define TIME_TO_MOVE QSettings().value("timeToMove", 90).toInt()
 /** The initial time to move
   */
-#define TIME_TO_MOVE_INIT QSettings().value("timeToMoveInit", 500).toInt()
+#define TIME_TO_MOVE_INIT QSettings().value("timeToMoveInit", 350).toInt()
+/** The maximum time to move a team into place
+  */
+#define TIME_TO_MOVE_MAX QSettings().value("timeToMoveMax", 2500).toInt()
 /** The time to blink
   */
-#define TIME_TO_BLINK QSettings().value("timeToBlink", 2000).toInt()
+#define TIME_TO_BLINK QSettings().value("timeToBlink", 650).toInt()
 /** The X offset of the branding image
   */
 #define BRANDING_IMAGE_OFFSET_X QSettings().value("brandingImageOffsetX", 5).toInt()
@@ -113,7 +116,7 @@
 #include <QString>
 #include <QList>
 #include <QApplication>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QSettings>
 
 namespace DJ {
@@ -153,7 +156,7 @@ struct ResultTeam {
     QString name; /**< Name of this team. */
     QString id; /**< ID for this team. */
     int rank; /**< Current rank of this team. */
-    int solved; /**< How many problems this team solved. */
+    int solved; /**< Score shown in the solved column. */
     int time; /**< The total time for this team. */
     QList<ResultProblem> problems; /**< The list of problems for this team. */
 };

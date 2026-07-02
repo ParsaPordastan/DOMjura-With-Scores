@@ -10,6 +10,7 @@
 #include <QGraphicsScene>
 #include <QGraphicsPixmapItem>
 #include <QTimer>
+#include <QHash>
 #include <QParallelAnimationGroup>
 #include <QPropertyAnimation>
 
@@ -90,6 +91,7 @@ private:
     void hideLegendAfterTimeout();
     void doNextStep();
     void resizeImage();
+    void togglePaused();
 
     QGraphicsPixmapItem *pixmap;
     QGraphicsProxyWidget *proxyImage;
@@ -102,6 +104,7 @@ private:
     QList<ResultTeam> teams;
     bool started;
     bool canDoNextStep;
+    bool paused;
     bool resolvDone;
     int currentResolvIndex;
     QList<ResultTeam> teamsToSet;
@@ -111,6 +114,7 @@ private:
 
     QList<QAbstractAnimation *> runningAnimations;
     QList<QTimer *> runningTimers;
+    QHash<QTimer *, int> pausedTimerRemaining;
 };
 
 } // namespace View

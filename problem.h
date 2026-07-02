@@ -39,6 +39,10 @@ public:
       * \return The rgb of this problem.
       */
     QString getRGB();
+    /** Returns the score awarded for solving this problem.
+      * \return The score awarded for solving this problem.
+      */
+    int getScore();
     /** Returns a string representing this problem.
       * \return A string representation of this problem.
       * Useful for debug printing.
@@ -51,6 +55,7 @@ private:
     QString shortname;
     QString color;
     QString rgb;
+    int score;
 };
 }
 }

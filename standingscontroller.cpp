@@ -1,5 +1,6 @@
 #include "standingscontroller.h"
 
+#include <algorithm>
 #include <QSet>
 #include <QDebug>
 
@@ -27,7 +28,7 @@ void StandingsController::initStandings() {
     this->currentRanking.clear();
     // Then, add all the teams
     QList<Model::Problem *> problems = this->problems.values();
-    qSort(problems.begin(), problems.end(), problemLessThan);
+    std::sort(problems.begin(), problems.end(), problemLessThan);
     foreach (Model::Team *team, this->teams) {
         Model::RankedTeam *rankedTeam = new Model::RankedTeam(team->getId(), team->getName(), this);
         // For each team, add the problems
@@ -40,6 +41,7 @@ void StandingsController::initStandings() {
             rankedProblem->total_tries = 0;
             rankedProblem->timeLastTry = 0;
             rankedProblem->timeFirstCorrectTry = 0;
+            rankedProblem->score = problem->getScore();
             rankedTeam->setProblem(rankedProblem->id, rankedProblem, this->contest);
         }
         this->currentRanking.append(rankedTeam);
@@ -105,7 +107,7 @@ void StandingsController::initStandings() {
         }
     }
 
-    qSort(this->currentRanking.begin(), this->currentRanking.end(), rankedTeamLessThan);
+    std::sort(this->currentRanking.begin(), this->currentRanking.end(), rankedTeamLessThan);
     this->currentPos = this->currentRanking.size() - 1;
     this->currentProblem = 0;
 }
@@ -127,7 +129,7 @@ bool StandingsController::nextStanding() {
             this->lastResolvedProblem = this->currentProblem;
             // Update problem
             team->setProblem(problem->id, problem, this->contest);
-            qSort(this->currentRanking.begin(), this->currentRanking.end(), rankedTeamLessThan);
+            std::sort(this->currentRanking.begin(), this->currentRanking.end(), rankedTeamLessThan);
             this->currentProblem = 0;
             return true;
         } else {
@@ -161,7 +163,7 @@ QString StandingsController::toString() {
         Model::RankedTeam *team = this->currentRanking.at(i);
         if (i > 0) {
             Model::RankedTeam *prevTeam = this->currentRanking.at(i - 1);
-            if (team->getNumSolved() == prevTeam->getNumSolved()
+            if (team->getTotalScore() == prevTeam->getTotalScore()
                     && team->getTotalTime() == prevTeam->getTotalTime()) {
                 s += QString::number(curRank) + ". " + team->getName() + " ";
             } else {
@@ -172,7 +174,7 @@ QString StandingsController::toString() {
             s += "1. " + team->getName() + " ";
             curRank = 1;
         }
-        s += QString::number(team->getNumSolved()) + " " + QString::number(team->getTotalTime()) + "\n";
+        s += QString::number(team->getTotalScore()) + " " + QString::number(team->getTotalTime()) + "\n";
         for (int j = 0; j < team->getNumProblems(); j++) {
             Model::RankedProblem *problem = team->getProblem(j);
             s += problem->shortname + ": " + QString::number(problem->tries) + " - " + QString::number(problem->timeLastTry) + " ";
@@ -218,14 +220,14 @@ int StandingsController::getCurrentPos() {
 }
 
 bool rankedTeamLessThan(Model::RankedTeam *team1, Model::RankedTeam *team2) {
-    if (team1->getNumSolved() == team2->getNumSolved()) {
+    if (team1->getTotalScore() == team2->getTotalScore()) {
         if (team1->getTotalTime() == team2->getTotalTime()) {
             return team1->getName() < team2->getName();
         } else {
             return team1->getTotalTime() < team2->getTotalTime();
         }
     } else {
-        return team1->getNumSolved() > team2->getNumSolved();
+        return team1->getTotalScore() > team2->getTotalScore();
     }
 }
 

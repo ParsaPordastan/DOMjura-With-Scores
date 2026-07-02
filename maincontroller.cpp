@@ -247,10 +247,10 @@ void MainController::processJudgingData(QJsonDocument judgingData) {
         Model::RankedTeam *rankedTeam = ranking.at(i);
         team.name = rankedTeam->getName();
         team.id = rankedTeam->getId();
-        team.solved = rankedTeam->getNumSolved();
+        team.solved = rankedTeam->getTotalScore();
         if (i > 0) {
             Model::RankedTeam *prevTeam = ranking.at(i - 1);
-            if (rankedTeam->getNumSolved() == prevTeam->getNumSolved()
+            if (rankedTeam->getTotalScore() == prevTeam->getTotalScore()
                     && rankedTeam->getTotalTime() == prevTeam->getTotalTime()) {
                 team.rank = curRank;
             } else {
@@ -351,10 +351,10 @@ void MainController::updateStanding() {
             Model::RankedTeam *rankedTeam = ranking.at(i);
             team.name = rankedTeam->getName();
             team.id = rankedTeam->getId();
-            team.solved = rankedTeam->getNumSolved();
+            team.solved = rankedTeam->getTotalScore();
             if (i > 0) {
                 Model::RankedTeam *prevTeam = ranking.at(i - 1);
-                if (rankedTeam->getNumSolved() == prevTeam->getNumSolved()
+                if (rankedTeam->getTotalScore() == prevTeam->getTotalScore()
                         && rankedTeam->getTotalTime() == prevTeam->getTotalTime()) {
                     team.rank = curRank;
                 } else {
@@ -397,10 +397,10 @@ void MainController::updateStanding() {
             Model::RankedTeam *rankedTeam = ranking.at(i);
             team.name = rankedTeam->getName();
             team.id = rankedTeam->getId();
-            team.solved = rankedTeam->getNumSolved();
+            team.solved = rankedTeam->getTotalScore();
             if (i > 0) {
                 Model::RankedTeam *prevTeam = ranking.at(i - 1);
-                if (rankedTeam->getNumSolved() == prevTeam->getNumSolved()
+                if (rankedTeam->getTotalScore() == prevTeam->getTotalScore()
                         && rankedTeam->getTotalTime() == prevTeam->getTotalTime()) {
                     team.rank = curRank;
                 } else {

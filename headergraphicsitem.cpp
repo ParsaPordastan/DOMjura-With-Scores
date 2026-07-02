@@ -3,7 +3,7 @@
 #include <QBrush>
 #include <QPainter>
 #include <QApplication>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QStyleOptionGraphicsItem>
 
 #include "defines.h"
@@ -36,13 +36,13 @@ HeaderGraphicsItem::HeaderGraphicsItem(double screenWidth, QGraphicsItem *parent
     this->nameTextItem->setFont(font);
 
     this->timeTextItem = new QGraphicsSimpleTextItem("Time", this);
-    this->timeTextItem->setPos(QApplication::desktop()->screenGeometry().width() - RIGHT_MARGIN - fm.width("Time"), HEADER_HEIGHT - fm.height());
+    this->timeTextItem->setPos(QApplication::primaryScreen()->geometry().width() - RIGHT_MARGIN - fm.horizontalAdvance("Time"), HEADER_HEIGHT - fm.height());
     this->timeTextItem->setPen(QPen(Qt::white));
     this->timeTextItem->setBrush(QBrush(Qt::white));
     this->timeTextItem->setFont(font);
 
-    this->solvedTextItem = new QGraphicsSimpleTextItem("Solved", this);
-    this->solvedTextItem->setPos(QApplication::desktop()->screenGeometry().width() - RIGHT_MARGIN - TIME_WIDTH - fm.width("Solved"), HEADER_HEIGHT - fm.height());
+    this->solvedTextItem = new QGraphicsSimpleTextItem("Score", this);
+    this->solvedTextItem->setPos(QApplication::primaryScreen()->geometry().width() - RIGHT_MARGIN - TIME_WIDTH - fm.horizontalAdvance("Score"), HEADER_HEIGHT - fm.height());
     this->solvedTextItem->setPen(QPen(Qt::white));
     this->solvedTextItem->setBrush(QBrush(Qt::white));
     this->solvedTextItem->setFont(font);
@@ -62,8 +62,8 @@ void HeaderGraphicsItem::paint(QPainter *painter, const QStyleOptionGraphicsItem
 
     this->rankTextItem->setPos(LEFT_MARGIN, HEADER_HEIGHT - fm.height());
     this->nameTextItem->setPos(LEFT_MARGIN + RANK_WIDTH, HEADER_HEIGHT - fm.height());
-    this->timeTextItem->setPos(QApplication::desktop()->screenGeometry().width() - RIGHT_MARGIN - fm.width("Time"), HEADER_HEIGHT - fm.height());
-    this->solvedTextItem->setPos(QApplication::desktop()->screenGeometry().width() - RIGHT_MARGIN - TIME_WIDTH - fm.width("Solved"), HEADER_HEIGHT - fm.height());
+    this->timeTextItem->setPos(QApplication::primaryScreen()->geometry().width() - RIGHT_MARGIN - fm.horizontalAdvance("Time"), HEADER_HEIGHT - fm.height());
+    this->solvedTextItem->setPos(QApplication::primaryScreen()->geometry().width() - RIGHT_MARGIN - TIME_WIDTH - fm.horizontalAdvance("Score"), HEADER_HEIGHT - fm.height());
 
     QLinearGradient gradient(0, 0, screenWidth, 0);
     gradient.setColorAt(0, QColor(0, 0, 0));
